@@ -10,7 +10,58 @@ const {
 
 const router = express.Router();
 
-// Ingest one wearable reading.
+
+/**
+ * @swagger
+ * /api/readings:
+ *   post:
+ *     summary: Record a wearable activity reading
+ *     description: Adds a simulated activity reading for an existing registered device.
+ *     tags:
+ *       - Readings
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - deviceId
+ *             properties:
+ *               deviceId:
+ *                 type: integer
+ *                 example: 1
+ *               steps:
+ *                 type: integer
+ *                 minimum: 0
+ *                 default: 0
+ *                 example: 2500
+ *               heartRate:
+ *                 type: integer
+ *                 nullable: true
+ *                 minimum: 30
+ *                 maximum: 220
+ *                 example: 82
+ *               caloriesBurned:
+ *                 type: number
+ *                 minimum: 0
+ *                 default: 0
+ *                 example: 120.5
+ *               recordedAt:
+ *                 type: string
+ *                 format: date-time
+ *                 example: '2026-12-11T08:30:00.000Z'
+ *     responses:
+ *       201:
+ *         description: Reading recorded successfully
+ *       400:
+ *         description: Invalid reading details
+ *       404:
+ *         description: Device not found
+ *       500:
+ *         description: Internal server error
+ */
+
 router.post('/', asyncHandler(async (req, res) => {
   const {
     deviceId,
@@ -123,7 +174,74 @@ router.post('/', asyncHandler(async (req, res) => {
   });
 }));
 
-// Retrieve readings with pagination and optional filters.
+
+/**
+ * @swagger
+ * /api/readings:
+ *   get:
+ *     summary: Retrieve wearable activity readings
+ *     description: Returns readings with pagination and optional device and date filters.
+ *     tags:
+ *       - Readings
+ *     parameters:
+ *       - in: query
+ *         name: deviceId
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *         required: false
+ *         description: Filter readings by device ID.
+ *         example: 1
+ *       - in: query
+ *         name: date
+ *         schema:
+ *           type: string
+ *           format: date
+ *         required: false
+ *         description: Retrieve readings for one calendar date (YYYY-MM-DD).
+ *         example: '2026-12-11'
+ *       - in: query
+ *         name: startDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *         required: false
+ *         description: Start of the date range, inclusive. Must be used with endDate.
+ *         example: '2026-12-01'
+ *       - in: query
+ *         name: endDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *         required: false
+ *         description: End of the date range, inclusive. Must be used with startDate.
+ *         example: '2026-12-11'
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *         required: false
+ *         description: Page number.
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *           default: 50
+ *         required: false
+ *         description: Number of readings per page.
+ *     responses:
+ *       200:
+ *         description: Readings retrieved successfully
+ *       400:
+ *         description: Invalid pagination or filter parameters
+ *       500:
+ *         description: Internal server error
+ */
+
 router.get('/', asyncHandler(async (req, res) => {
   const {
     deviceId,

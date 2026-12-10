@@ -1,98 +1,131 @@
 # WearSync — Wearable Device Data Management API
 
-A beginner-friendly backend project that simulates how a wearable device sends activity data to a cloud service. Built with Node.js, Express and MySQL.
+A backend REST API that simulates how wearable devices send activity data to a cloud service. Built using Node.js, Express.js and MySQL.
 
-> **Scope:** This project uses simulated device readings. It does not connect to physical Noise hardware or use Bluetooth.
+> **Project scope:** WearSync currently uses simulated wearable device readings. It does not connect to physical Noise hardware, Bluetooth or external wearable APIs.
 
 ## Features
 
-- Register and list simulated wearable devices.
+- Register, retrieve, update and delete simulated wearable devices.
 - Ingest step count, heart-rate and calorie readings.
-- Retrieve readings with optional device/date filters and a bounded result limit.
-- Generate a daily activity summary.
-- Validate incoming data and return consistent JSON errors.
-- Use parameterised SQL queries to avoid SQL injection.
-- Store configuration outside source code using environment variables.
+- Retrieve historical readings using device ID and date filters.
+- Support pagination with configurable page sizes.
+- Filter readings using date ranges.
+- Generate daily activity summaries.
+- Validate incoming requests and return consistent JSON error responses.
+- Use parameterised SQL queries to prevent SQL injection.
+- Automatically remove associated readings when a device is deleted using MySQL foreign-key cascading.
+- Automated API tests using Jest and Supertest.
 
-## Tech stack
+## Tech Stack
 
-Node.js, Express.js, MySQL 8, mysql2, REST API, Postman, Docker Compose.
+| Technology | Purpose |
+|---|---|
+| Node.js | JavaScript runtime |
+| Express.js | REST API framework |
+| MySQL 8 | Relational database |
+| mysql2 | MySQL database connectivity |
+| Jest | Automated testing |
+| Supertest | HTTP endpoint testing |
+| Docker Compose | Local MySQL setup |
+| Postman | API testing |
+| Git & GitHub | Version control |
 
 ## Requirements
 
-- Node.js 18+
-- Docker Desktop (recommended for running MySQL), or a local MySQL 8 server
+- Node.js 18 or later
 - npm
+- Docker Desktop (recommended) or MySQL 8
+- Git
 
-## Run locally
+## Getting Started
 
-1. Clone the repository and enter the folder:
+### 1. Clone the repository
 
-   ```bash
-   git clone https://github.com/YOUR-USERNAME/wearsync-api.git
-   cd wearsync-api
-   ```
+```bash
+git clone https://github.com/radhadubey21/wearsync-api.git
+cd wearsync-api
+```
 
-2. Install dependencies:
+### 2. Install dependencies
 
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+```
 
-3. Create your environment file:
+### 3. Configure environment variables
 
-   ```bash
-   cp .env.example .env
-   ```
+Create a `.env` file using the example configuration:
 
-   On Windows PowerShell, use `Copy-Item .env.example .env`.
+```powershell
+Copy-Item .env.example .env
+```
 
-4. Start MySQL using Docker:
+Update the database credentials in `.env` if required.
 
-   ```bash
-   docker compose up -d
-   ```
+**Never commit your `.env` file or expose database credentials publicly.**
 
-5. Create the tables:
+### 4. Start MySQL using Docker
 
-   ```bash
-   # macOS/Linux
-   docker exec -i wearsync-mysql mysql -uwearsync_user -pwearsync_password wearsync < database/schema.sql
+```bash
+docker compose up -d
+```
 
-   # Windows PowerShell
-   Get-Content database/schema.sql | docker exec -i wearsync-mysql mysql -uwearsync_user -pwearsync_password wearsync
-   ```
+### 5. Create the database tables
 
-6. Seed sample device data:
+On Windows PowerShell:
 
-   ```bash
-   npm run seed
-   ```
+```powershell
+Get-Content database/schema.sql | docker exec -i wearsync-mysql mysql -uwearsync_user -pwearsync_password wearsync
+```
 
-7. Start the API:
+### 6. Insert sample data
 
-   ```bash
-   npm run dev
-   ```
+```bash
+npm run seed
+```
 
-The server runs at `http://localhost:3000`.
+### 7. Start the development server
 
-## API reference
+```bash
+npm run dev
+```
 
-All responses are JSON. Successful responses use `success: true`; errors use `success: false`.
+The API will be available at:
+
+`http://localhost:3000`
+
+Health check:
+
+`GET http://localhost:3000/health`
+
+## API Reference
+
+All endpoints return JSON responses.
+
+Successful responses generally contain `success: true`, while error responses contain `success: false`.
+
+### 1. Health Check
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/health` | Check API status |
-| POST | `/api/devices` | Register a device |
-| GET | `/api/devices` | List devices and reading counts |
-| POST | `/api/readings` | Submit a wearable reading |
-| GET | `/api/readings` | Retrieve readings |
-| GET | `/api/summary/:deviceId/daily` | Get daily totals and average heart rate |
+| GET | `/health` | Check API availability |
 
-### Register a device
+### 2. Device Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/devices` | Register a new device |
+| GET | `/api/devices` | Retrieve all registered devices |
+| GET | `/api/devices/:id` | Retrieve a specific device |
+| PUT | `/api/devices/:id` | Update device information |
+| DELETE | `/api/devices/:id` | Delete a device and associated readings |
+
+#### Register a device
 
 `POST /api/devices`
+
+Request body:
 
 ```json
 {
@@ -102,59 +135,166 @@ All responses are JSON. Successful responses use `success: true`; errors use `su
 }
 ```
 
-### Submit a reading
+#### Update a device
+
+`PUT /api/devices/1`
+
+Request body:
+
+```json
+{
+  "deviceName": "Updated Noise Watch",
+  "deviceType": "smartwatch",
+  "userName": "Demo User"
+}
+```
+
+#### Retrieve a device
+
+`GET /api/devices/1`
+
+#### Delete a device
+
+`DELETE /api/devices/1`
+
+Deleting a device also deletes its associated readings through the database's `ON DELETE CASCADE` constraint.
+
+### 3. Reading Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/readings` | Submit a wearable reading |
+| GET | `/api/readings` | Retrieve readings with filters and pagination |
+
+#### Submit a reading
 
 `POST /api/readings`
+
+Request body:
 
 ```json
 {
   "deviceId": 1,
   "steps": 2500,
   "heartRate": 82,
-  "caloriesBurned": 105.5
+  "caloriesBurned": 105.5,
+  "recordedAt": "2026-12-11 10:30:00"
 }
 ```
 
-`recordedAt` is optional. If omitted, the server uses the current time. Heart rate must be between 30 and 220 bpm; steps and calories cannot be negative.
+`recordedAt` is optional. If omitted, the server uses the current time.
 
-### Retrieve readings
+Validation rules:
 
-`GET /api/readings?deviceId=1&date=2026-12-11&limit=25`
+- Steps cannot be negative.
+- Calories burned cannot be negative.
+- Heart rate, when provided, must be between 30 and 220 bpm.
+- The referenced device must exist.
 
-All query parameters are optional. `limit` defaults to 50 and is capped at 100.
+#### Retrieve readings
 
-### Daily summary
+`GET /api/readings`
+
+Supported query parameters:
+
+| Parameter | Description |
+|---|---|
+| deviceId | Filter readings by device |
+| date | Retrieve readings for a specific date |
+| startDate | Start of a date range |
+| endDate | End of a date range |
+| page | Page number (default: 1) |
+| limit | Records per page (default: 50, maximum: 100) |
+
+Example:
+
+```http
+GET /api/readings?deviceId=1&page=1&limit=25
+```
+
+Date filter:
+
+```http
+GET /api/readings?deviceId=1&date=2026-12-11
+```
+
+Date-range filter:
+
+```http
+GET /api/readings?deviceId=1&startDate=2026-12-01&endDate=2026-12-11
+```
+
+The exact date filter and date-range filter cannot be used together. Both `startDate` and `endDate` must be provided.
+
+The paginated response includes:
+
+- `currentPage`
+- `pageSize`
+- `totalRecords`
+- `totalPages`
+- `hasNextPage`
+- `hasPreviousPage`
+
+### 4. Daily Activity Summary
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/summary/:deviceId/daily` | Generate a daily activity summary |
+
+Example:
 
 `GET /api/summary/1/daily?date=2026-12-11`
 
-Returns total steps, total calories, average heart rate and number of readings for the selected device and date. If date is omitted, the server uses the current UTC date.
+The response includes:
 
-## Example curl commands
+- Total steps
+- Total calories burned
+- Average heart rate
+- Number of readings
+
+If the date is omitted, the server uses the current UTC date.
+
+## Automated Testing
+
+WearSync uses Jest and Supertest to test API endpoints.
+
+Run the test suite:
 
 ```bash
-curl http://localhost:3000/health
-
-curl -X POST http://localhost:3000/api/devices \
-  -H "Content-Type: application/json" \
-  -d '{"deviceName":"Noise ColorFit Demo","deviceType":"smartwatch","userName":"Demo User"}'
-
-curl http://localhost:3000/api/devices
-
-curl -X POST http://localhost:3000/api/readings \
-  -H "Content-Type: application/json" \
-  -d '{"deviceId":1,"steps":2500,"heartRate":82,"caloriesBurned":105.5}'
-
-curl http://localhost:3000/api/readings?deviceId=1
-curl http://localhost:3000/api/summary/1/daily
+npm test
 ```
 
-## Database design
+The automated test suite currently contains **26 tests** covering:
 
-- `devices`: one record per simulated wearable.
-- `readings`: time-stamped measurements linked to a device through a foreign key.
-- An index on `(device_id, recorded_at)` supports device/time-based reading retrieval.
+- Health checks and unknown routes.
+- Device registration and retrieval.
+- Device updates and deletion.
+- Reading creation and retrieval.
+- Input validation.
+- Invalid IDs and missing resources.
+- Pagination and date-range filtering.
+- Daily activity summaries.
 
-## Project structure
+## Database Design
+
+The application uses two relational tables:
+
+**devices**
+
+Stores registered simulated wearable devices.
+
+**readings**
+
+Stores time-stamped activity measurements linked to devices through a foreign key.
+
+Database optimisations include:
+
+- Primary keys for unique record identification.
+- Foreign-key constraints for referential integrity.
+- `ON DELETE CASCADE` for associated reading deletion.
+- An index on `(device_id, recorded_at)` to support device and time-based queries.
+
+## Project Structure
 
 ```text
 wearsync-api/
@@ -163,13 +303,20 @@ wearsync-api/
 ├── postman/
 │   └── WearSync.postman_collection.json
 ├── src/
-│   ├── config/db.js
+│   ├── config/
 │   ├── middleware/
 │   ├── routes/
+│   │   ├── devices.js
+│   │   ├── readings.js
+│   │   └── summary.js
 │   ├── utils/
+│   │   ├── asyncHandler.js
+│   │   └── validation.js
 │   ├── app.js
 │   ├── seed.js
 │   └── server.js
+├── tests/
+│   └── api.test.js
 ├── .env.example
 ├── .gitignore
 ├── docker-compose.yml
@@ -177,14 +324,28 @@ wearsync-api/
 └── README.md
 ```
 
-## Possible next improvements
+## Future Improvements
 
-- Add authentication and per-user authorisation.
-- Add pagination for historical readings.
-- Add automated integration tests.
-- Add device-to-cloud ingestion authentication and rate limiting.
-- Add a Bluetooth/mobile client that sends real device readings.
+- Implement user authentication and authorisation.
+- Add rate limiting and improved API security.
+- Integrate real wearable-device data ingestion.
+- Introduce API documentation using Swagger/OpenAPI.
+- Add deployment and production monitoring.
 
-## Learning outcomes
+## Learning Outcomes
 
-This project is intended to demonstrate REST API design, request validation, relational database modelling, parameterised SQL, asynchronous JavaScript, error handling and local development with Docker.
+This project demonstrates practical implementation of:
+
+- REST API development using Express.js.
+- CRUD operations and HTTP methods.
+- Relational database modelling using MySQL.
+- SQL queries and database relationships.
+- Request validation and error handling.
+- Pagination and date-based filtering.
+- Asynchronous JavaScript and middleware.
+- Automated API testing using Jest and Supertest.
+- Version control and local development using Git, GitHub and Docker.
+
+---
+
+**Developed as a backend engineering learning project.**

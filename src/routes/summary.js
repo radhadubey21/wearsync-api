@@ -10,7 +10,43 @@ const {
 
 const router = express.Router();
 
-// Daily totals and average heart rate for one device.
+
+/**
+ * @swagger
+ * /api/summary/{deviceId}/daily:
+ *   get:
+ *     summary: Retrieve daily activity summary
+ *     description: Calculates daily activity statistics for a registered wearable device. If no date is provided, the current date is used.
+ *     tags:
+ *       - Summary
+ *     parameters:
+ *       - in: path
+ *         name: deviceId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *         description: ID of the registered wearable device.
+ *         example: 1
+ *       - in: query
+ *         name: date
+ *         required: false
+ *         schema:
+ *           type: string
+ *           format: date
+ *         description: Date for which the summary is requested (YYYY-MM-DD). Defaults to the current date.
+ *         example: '2026-12-11'
+ *     responses:
+ *       200:
+ *         description: Daily summary retrieved successfully
+ *       400:
+ *         description: Invalid device ID or date
+ *       404:
+ *         description: Device not found
+ *       500:
+ *         description: Internal server error
+ */
+
 router.get('/:deviceId/daily', asyncHandler(async (req, res) => {
   const deviceId = Number(req.params.deviceId);
 

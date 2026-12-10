@@ -9,7 +9,44 @@ const {
 
 const router = express.Router();
 
-// Register a simulated wearable device.
+
+/**
+ * @swagger
+ * /api/devices:
+ *   post:
+ *     summary: Register a new wearable device
+ *     description: Registers a simulated wearable device in the system.
+ *     tags:
+ *       - Devices
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - deviceName
+ *               - userName
+ *             properties:
+ *               deviceName:
+ *                 type: string
+ *                 example: Noise ColorFit Demo
+ *               deviceType:
+ *                 type: string
+ *                 default: smartwatch
+ *                 example: smartwatch
+ *               userName:
+ *                 type: string
+ *                 example: Demo User
+ *     responses:
+ *       201:
+ *         description: Device registered successfully
+ *       400:
+ *         description: Invalid device details
+ *       500:
+ *         description: Internal server error
+ */
+
 router.post('/', asyncHandler(async (req, res) => {
   const {
     deviceName,
@@ -59,7 +96,21 @@ router.post('/', asyncHandler(async (req, res) => {
   });
 }));
 
-// List all registered devices.
+
+/**
+ * @swagger
+ * /api/devices:
+ *   get:
+ *     summary: Retrieve all registered devices
+ *     tags:
+ *       - Devices
+ *     responses:
+ *       200:
+ *         description: List of registered devices
+ *       500:
+ *         description: Internal server error
+ */
+
 router.get('/', asyncHandler(async (req, res) => {
   const [rows] = await db.execute(
     `SELECT d.id, d.device_name AS deviceName,
@@ -80,7 +131,30 @@ router.get('/', asyncHandler(async (req, res) => {
   });
 }));
 
-// Retrieve one device by ID.
+
+/**
+ * @swagger
+ * /api/devices/{id}:
+ *   get:
+ *     summary: Retrieve a device by ID
+ *     tags:
+ *       - Devices
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: Device ID
+ *     responses:
+ *       200:
+ *         description: Device retrieved successfully
+ *       400:
+ *         description: Invalid device ID
+ *       404:
+ *         description: Device not found
+ */
+
 router.get('/:id', asyncHandler(async (req, res) => {
   const deviceId = Number(req.params.id);
 
@@ -114,7 +188,49 @@ router.get('/:id', asyncHandler(async (req, res) => {
   });
 }));
 
-// Update an existing device.
+
+/**
+ * @swagger
+ * /api/devices/{id}:
+ *   put:
+ *     summary: Update an existing device
+ *     tags:
+ *       - Devices
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - deviceName
+ *               - deviceType
+ *               - userName
+ *             properties:
+ *               deviceName:
+ *                 type: string
+ *                 example: Updated Noise Watch
+ *               deviceType:
+ *                 type: string
+ *                 example: smartwatch
+ *               userName:
+ *                 type: string
+ *                 example: Demo User
+ *     responses:
+ *       200:
+ *         description: Device updated successfully
+ *       400:
+ *         description: Invalid device details or ID
+ *       404:
+ *         description: Device not found
+ */
+
 router.put('/:id', asyncHandler(async (req, res) => {
   const deviceId = Number(req.params.id);
 
@@ -189,7 +305,30 @@ router.put('/:id', asyncHandler(async (req, res) => {
   });
 }));
 
-// Delete a device by ID.
+
+/**
+ * @swagger
+ * /api/devices/{id}:
+ *   delete:
+ *     summary: Delete a device by ID
+ *     description: Deletes the device and its associated readings.
+ *     tags:
+ *       - Devices
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Device and associated readings deleted successfully
+ *       400:
+ *         description: Invalid device ID
+ *       404:
+ *         description: Device not found
+ */
+
 router.delete('/:id', asyncHandler(async (req, res) => {
   const deviceId = Number(req.params.id);
 
