@@ -1,0 +1,16 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: wearsync-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: wearsync
+      MYSQL_USER: wearsync_user
+      MYSQL_PASSWORD: wearsync_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - wearsync_data:/var/lib/mysql
+volumes:
+  wearsync_data:

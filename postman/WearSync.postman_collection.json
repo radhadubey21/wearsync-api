@@ -1,0 +1,16 @@
+{
+  "info": {
+    "name": "WearSync API",
+    "description": "Requests for the WearSync wearable data backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:3000" }, { "key": "deviceId", "value": "1" }],
+  "item": [
+    { "name": "Health check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "Register device", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"deviceName\":\"Noise ColorFit Demo\",\"deviceType\":\"smartwatch\",\"userName\":\"Radha\"}" }, "url": "{{baseUrl}}/api/devices" } },
+    { "name": "List devices", "request": { "method": "GET", "url": "{{baseUrl}}/api/devices" } },
+    { "name": "Submit reading", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"deviceId\":1,\"steps\":2500,\"heartRate\":82,\"caloriesBurned\":105.5}" }, "url": "{{baseUrl}}/api/readings" } },
+    { "name": "Get readings", "request": { "method": "GET", "url": "{{baseUrl}}/api/readings?deviceId={{deviceId}}&limit=50" } },
+    { "name": "Daily summary", "request": { "method": "GET", "url": "{{baseUrl}}/api/summary/{{deviceId}}/daily" } }
+  ]
+}
